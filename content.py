@@ -18,6 +18,14 @@
 MORPHMARKET_SHOP = 'https://www.morphmarket.com/stores/andreasp/'
 EMAIL = 'kontakt@bleeding-edge-corns.com'
 
+# Suchmaschinen & Teilen (Open Graph). Seitentitel: 'seo_title' je Seite, dahinter wird automatisch
+# „| Bleeding Edge Corns“ gesetzt (fehlt 'seo_title', wird 'title' genommen). Protokoll: SEO-PROTOKOLL.md
+SEO = {
+    'locale': 'de_DE',
+    'og_image_alt': 'Pied-Sided Kornnatter von Bleeding Edge Corns',
+    'breadcrumb_home': 'Startseite',
+}
+
 SOCIALS = [
     # (Icon, Bezeichnung, URL) – URLs noch offen
     ('instagram', 'Instagram', '#'),
@@ -84,6 +92,7 @@ ANIMAL_SLIDER = {
 
 HOME = {
     'title': 'Startseite',
+    'seo_title': 'Kornnattern kaufen vom Züchter aus Bielefeld',
     'description': 'Bleeding Edge Corns – private Kornnattern-Hobbyzucht aus Bielefeld mit Schwerpunkt Pied-Sided, Motley und Striped.',
     # Bühne
     'hero_eyebrow_before': "We're in",   # dazwischen das Herz-Icon
@@ -154,6 +163,7 @@ APP_POINTS = [
 
 PROJEKTE = {
     'title': 'Projekte',
+    'seo_title': 'Zuchtprojekte: Pied-Sided Kornnattern',
     'description': 'Unsere Zuchtprojekte: Hypo Diffused High Pieds, Diffused Motley & Striped Pieds und Vanishing Motley & Striped.',
     'eyebrow': 'Projekte',
     'h1': 'Unsere **Zuchtprojekte**',
@@ -166,6 +176,7 @@ PROJEKTE = {
 
 # Projekt-Detailseiten (gemeinsame Texte; Inhalte je Projekt stehen in PROJECTS)
 PROJEKT_DETAIL = {
+    'seo_title': '{title} Kornnattern',   # {title} wird ersetzt
     'description': 'Zuchtprojekt {title} – {teaser}',   # {title} und {teaser} werden ersetzt
     'breadcrumb': 'Projekte',
     'breadcrumb_label': 'Brotkrumen',
@@ -173,6 +184,7 @@ PROJEKT_DETAIL = {
     'gallery_h2': 'Fotos aus **diesem Projekt**',
     'gallery_bar_label': 'Galerie scrollen',
     'all_projects': 'Alle Projekte',
+    'hatchlings_button': 'Aktuelle Nachzuchten ansehen',
     'contact_h2': 'Fragen, Interesse oder **Anmerkungen?**',
 }
 
@@ -245,6 +257,7 @@ PROJECTS = [
 
 NACHZUCHTEN = {
     'title': 'Nachzuchten',
+    'seo_title': 'Kornnattern-Nachzuchten kaufen',
     'description': 'Aktuelle Kornnattern-Nachzuchten von Bleeding Edge Corns – alle verfügbaren Tiere auf MorphMarket.',
     'eyebrow': 'Nachzuchten',
     'h1': 'Aktuelle **Nachzuchten**',
@@ -280,6 +293,7 @@ FAQ = [
 
 KORNNATTER = {
     'title': 'Kornnatter',
+    'seo_title': 'Kornnatter: Haltung, Futter, Zucht & FAQ',
     'description': 'Die Kornnatter (Pantherophis guttatus) kurz erklärt: Haltung, Ernährung, Winterruhe, Genetik, Zucht und FAQ.',
     'eyebrow': 'Kurz erklärt',
     'h1': 'Die Kornnatter – **Pantherophis guttatus**',
@@ -413,6 +427,7 @@ Natürlich. Wenn du Fragen zu unseren Tieren, unseren Projekten oder zur Haltung
 
 APP = {
     'title': 'App',
+    'seo_title': 'Cornnector – die Kornnattern-App',
     'description': 'Cornnector – die App für Kornnattern-Halter und -Züchter: Fütterung, Häutung, Verpaarung, Gelege und Genetik in einer App. Kostenlos für iPhone und Android.',
     'eyebrow': 'Unsere App',
     'h1': 'Deine Nattern. **Im Cornnector verbunden.**',
@@ -432,15 +447,18 @@ APP_FEATURES = [
     {'icon': 'cn-hub', 'title': 'Hub', 'claim': 'wer heute dran ist.', 'lead': 'Der Hub zeigt jeden Tag, welche Tiere gefüttert werden müssen, wer in der Häutung ist und wann das nächste Gelege schlüpft.',
      'paras': ['Gefüttert wird direkt aus der Liste: Ein Wisch nach links trägt die Fütterung ein, ein Wisch nach rechts markiert die Häutung. Mit QR-Etiketten am Terrarium geht die Fütterungsrunde per Scan noch schneller.'],
      'points': ['Fällige Fütterungen auf einen Blick', 'Fütterungsrunde per QR-Code', 'Häutung pausiert die Fütterung automatisch'],
-     'screenshot': 'img/app/hub.png', 'demo': 'swipe'},  # demo = animierte Geste im Kachel-Phone
+     'screenshot': 'img/app/hub.png',
+     'screenshot_alt': 'Screenshot Cornnector-Hub: fällige Fütterungen, Tiere in Häutung, Schlupf-Countdown im Inkubator und die Liste „Heute füttern“', 'demo': 'swipe'},  # demo = animierte Geste im Kachel-Phone
     {'icon': 'cn-incubator', 'title': 'Zucht', 'claim': 'von der Verpaarung bis zum Schlupf.', 'lead': 'Jede Verpaarung wird einzeln festgehalten, auch mit externen Tieren.',
      'paras': ['Das Gelege übernimmt Vater und Verpaarungsdatum, der Inkubator zeigt die Schlupfprognose aus den bisherigen Gelegen der Mutter. Beim Schlupf entstehen die Nachzuchten direkt mit Eltern und Geschwistern im Stammbaum.'],
      'points': ['Verpaarungen im Verlauf beider Tiere', 'Schlupfprognose und Zuchtbilanz inklusive Slugs', 'Stammbaum über Generationen'],
-     'screenshot': 'img/app/zucht.png', 'demo': 'menu'},
+     'screenshot': 'img/app/zucht.png',
+     'screenshot_alt': 'Screenshot Cornnector-Zucht: Verpaarung mit Partnerwahl, Datum und Notiz, darunter die erwartete Nachzucht in Prozent', 'demo': 'menu'},
     {'icon': 'cn-calculator', 'title': 'Genetikrechner', 'claim': 'Verpaarungen durchspielen.', 'lead': 'Mit deinen Tieren oder mit jeder Genetik, die du eintippst.',
      'paras': ['Kombis wie Shatter oder Ultramel zerlegt der Rechner in ihre Gene, Allele wie Motley und Stripe werden richtig gerechnet. Das Ergebnis siehst du als Prozent, Bruch und erwartete Anzahl pro Gelege.'],
      'points': ['Mehr als 150 Gene, Linien und Kombis', 'het und possible het', 'Erwartete Nachzucht pro Gelege'],
-     'screenshot': 'img/app/rechner.png', 'demo': 'calc'},
+     'screenshot': 'img/app/rechner.png',
+     'screenshot_alt': 'Screenshot Cornnector-Genetikrechner: Cinder × Sunkissed mit vier Phänotypen und erwarteter Anzahl pro Gelege', 'demo': 'calc'},
 ]
 APP_SCREENSHOT_HOME = 'img/app/hub.png'  # Screenshot im Smartphone-Mockup auf der Startseite
 
@@ -465,6 +483,7 @@ APP_DEMO = {
 
 KONTAKT = {
     'title': 'Kontakt',
+    'seo_title': 'Kontakt – Kornnatter kaufen oder anfragen',
     'description': 'Kontakt zu Bleeding Edge Corns – Fragen zu Nachzuchten, Projekten oder Haltung.',
     'eyebrow': 'Kontakt',
     'h1': 'Fragen, Interesse oder **Anmerkungen?**',

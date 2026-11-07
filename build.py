@@ -12,6 +12,7 @@ Inhalte: content.py, Nachzuchten: data/nachzuchten.csv.
 import argparse
 import csv
 import html
+import json
 import re
 import shutil
 import struct
@@ -41,6 +42,16 @@ ROOT = Path(__file__).parent
 SRC = ROOT / 'src'
 DIST = ROOT / 'dist'
 SITE_NAME = C_DE.SITE['name']
+# Live-Adresse (ohne / am Ende) – für Canonical, hreflang, Sitemap, Open Graph und strukturierte Daten.
+# Steht schon fest im Teststand drin; schadet dort nicht, weil alle Seiten noindex sind.
+SITE_URL = 'https://www.bleeding-edge-corns.com'
+OG_DEFAULT = 'img/og/standard.jpg'   # Teilen-Vorschau, 1200 × 630 px (Projekte: img/og/<slug>.jpg)
+OG_W, OG_H = 1200, 630
+
+
+def abs_url(p, lang):
+    """Deutscher Seitenpfad ('' = Startseite, 'projekte/' …) → absolute Live-URL in der Sprache."""
+    return f'{SITE_URL}/{loc_path(p, lang)}'
 
 
 # ------------------------------------------------------------------ Helfer
@@ -113,6 +124,10 @@ class Page:
     def alt(self, lang):
         """Dieselbe Seite in der anderen Sprache."""
         return self.root + loc_path(self.key[:-len('index.html')], lang)
+
+    def abs(self, lang=None):
+        """Absolute Live-URL dieser Seite (für Canonical, hreflang, Open Graph)."""
+        return abs_url(self.key[:-len('index.html')], lang or self.lang)
 
 
 # ------------------------------------------------------------------ Daten
@@ -487,11 +502,11 @@ def app_demo(kind):
         return f'<div class="dm dm-calc" aria-hidden="true">{top(D["genetics"], D["calculator"])}<div class="dm-body">{body}</div></div>'
     return ''
 
-def phone(slot_img, cls='phone'):
+def phone(slot_img, cls='phone', alt=''):
     """Smartphone-Mockup. slot_img: ein Bildpfad oder eine Liste (dann wechseln die Screens automatisch)."""
     imgs = slot_img if isinstance(slot_img, list) else ([slot_img] if slot_img else [])
     on = ' class="on"'
-    tags = ''.join(f'<img src="{s}" alt="" loading="lazy"{on if i == 0 else ""}>' for i, s in enumerate(imgs))
+    tags = ''.join(f'<img src="{s}" alt="{esc(alt)}" loading="lazy"{on if i == 0 else ""}>' for i, s in enumerate(imgs))
     slides = ' data-slides' if len(imgs) > 1 else ''
     dots = ('<div class="phone-dots" aria-hidden="true">' + ''.join(f'<i{on if i == 0 else ""}></i>' for i in range(len(imgs))) + '</div>') if len(imgs) > 1 else ''
     notch = '' if imgs else '<div class="phone-notch"></div>'
@@ -502,9 +517,109 @@ def phone(slot_img, cls='phone'):
 NOINDEX = True  # wird mit --live abgeschaltet
 
 
-def layout(pg, title, description, active, body):
-    full_title = f'{SITE_NAME} – {title}'
+def plain(s):
+    """Markdown-Schreibweisen entfernen (für strukturierte Daten)."""
+    s = re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', s)
+    return re.sub(r'\s+', ' ', s.replace('**', '').replace('[[', '').replace(']]', '')).strip()
+
+
+def org_ref():
+    return {'@id': f'{SITE_URL}/#organization'}
+
+
+def schema_org():
+    """Organisation (Hobbyzucht) + WebSite – auf der Startseite."""
+    same = [C.MORPHMARKET_SHOP] + [u for _, _, u in C.SOCIALS if u.startswith('http')]
+    return [{'@type': 'Organization', '@id': f'{SITE_URL}/#organization', 'name': SITE_NAME, 'url': f'{SITE_URL}/',
+             'logo': f'{SITE_URL}/img/logo.png', 'email': C.EMAIL, 'description': plain(C.HOME['description']),
+             'address': {'@type': 'PostalAddress', 'addressLocality': 'Bielefeld', 'addressCountry': 'DE'},
+             'sameAs': same},
+            {'@type': 'WebSite', '@id': f'{SITE_URL}/#website', 'name': SITE_NAME, 'url': f'{SITE_URL}/',
+             'inLanguage': ['de', 'en'], 'publisher': org_ref()}]
+
+
+def schema_faq(pairs):
+    return {'@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': plain(q), 'acceptedAnswer': {'@type': 'Answer', 'text': plain(a)}} for q, a in pairs]}
+
+
+def faq_from_body(body):
+    """'## Frage' + Antwortzeilen (Kornnatter-FAQ) → [(Frage, Antwort)]."""
+    out = []
+    for blk in body.split('## ')[1:]:
+        q, _, a = blk.partition('\n')
+        out.append((q.strip(), a.strip()))
+    return out
+
+
+def schema_animals(animals, pg):
+    return {'@type': 'ItemList', 'name': plain(C.NACHZUCHTEN['title']), 'url': pg.abs(), 'numberOfItems': len(animals),
+            'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': f"{a['title']} ({a['id']})", 'url': a['url']}
+                                for i, a in enumerate(animals)]}
+
+
+def schema_app(T):
+    app = {'@type': 'MobileApplication', 'name': 'Cornnector', 'operatingSystem': 'iOS, Android',
+           'applicationCategory': 'LifestyleApplication', 'description': plain(T['description']),
+           'inLanguage': ['de', 'en'], 'publisher': org_ref(),
+           'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'}}
+    if T.get('cta_url'):
+        app['url'] = T['cta_url']
+    return app
+
+
+def schema_breadcrumbs(pg, title, crumbs):
+    """Brotkrumen: Startseite → (crumbs: [(Name, deutscher Pfad)]) → aktuelle Seite."""
+    items = [(C.SEO['breadcrumb_home'], abs_url('', pg.lang))]
+    items += [(n, abs_url(p, pg.lang)) for n, p in crumbs] + [(title, pg.abs())]
+    return {'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i + 1, 'name': plain(n), 'item': u} for i, (n, u) in enumerate(items)]}
+
+
+def head_seo(pg, full_title, description, title, og_image, schema, crumbs, og_alt=None):
+    """Canonical, hreflang, Open Graph, Twitter und JSON-LD (alle URLs absolut auf SITE_URL)."""
+    img = og_image if og_image and (SRC / og_image).exists() else OG_DEFAULT
+    other = 'en' if pg.lang == 'de' else 'de'
+    other_locale = (C_EN if other == 'en' else C_DE).SEO['locale']
+    t, d = esc(full_title), esc(description)
+    alt = esc(og_alt or C.SEO['og_image_alt'])
+    tags = [
+        f'<link rel="canonical" href="{pg.abs()}">',
+        f'<link rel="alternate" hreflang="de" href="{pg.abs("de")}">',
+        f'<link rel="alternate" hreflang="en" href="{pg.abs("en")}">',
+        f'<link rel="alternate" hreflang="x-default" href="{pg.abs("de")}">',
+        '<meta property="og:type" content="website">',
+        f'<meta property="og:site_name" content="{esc(SITE_NAME)}">',
+        f'<meta property="og:locale" content="{C.SEO["locale"]}">',
+        f'<meta property="og:locale:alternate" content="{other_locale}">',
+        f'<meta property="og:url" content="{pg.abs()}">',
+        f'<meta property="og:title" content="{t}">',
+        f'<meta property="og:description" content="{d}">',
+        f'<meta property="og:image" content="{SITE_URL}/{img}">',
+        '<meta property="og:image:type" content="image/jpeg">',
+        f'<meta property="og:image:width" content="{OG_W}">',
+        f'<meta property="og:image:height" content="{OG_H}">',
+        f'<meta property="og:image:alt" content="{alt}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{t}">',
+        f'<meta name="twitter:description" content="{d}">',
+        f'<meta name="twitter:image" content="{SITE_URL}/{img}">',
+        f'<meta name="twitter:image:alt" content="{alt}">',
+    ]
+    graph = list(schema or [])
+    if pg.key != 'index.html':
+        graph.append(schema_breadcrumbs(pg, title, crumbs or []))
+    if graph:
+        data = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, separators=(',', ':'))
+        data = data.replace('</', '<\\/')
+        tags.append(f'<script type="application/ld+json">\n{data}\n</script>')
+    return '\n'.join(tags)
+
+
+def layout(pg, title, description, active, body, seo_title=None, og_image=None, schema=None, crumbs=None, og_alt=None):
+    full_title = f'{seo_title or title} | {SITE_NAME}'
     robots = '\n<meta name="robots" content="noindex, nofollow">' if NOINDEX else ''
+    seo = head_seo(pg, full_title, description, title, og_image, schema, crumbs, og_alt)
     return f'''<!DOCTYPE html>
 <html lang="{pg.lang}">
 <head>
@@ -512,8 +627,7 @@ def layout(pg, title, description, active, body):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(full_title)}</title>
 <meta name="description" content="{esc(description)}">{robots}
-<link rel="alternate" hreflang="de" href="{pg.alt('de')}">
-<link rel="alternate" hreflang="en" href="{pg.alt('en')}">
+{seo}
 <link rel="icon" type="image/png" href="{pg.url('img/logo.png')}">
 <link rel="preload" href="{pg.url('fonts/roboto-latin-1.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{pg.url('assets/fonts.css')}">
@@ -634,7 +748,7 @@ def page_home(animals, gallery):
 
 <section class="sec bg-black app-teaser" data-screen-label="App">
   <div class="wrap grid2 grid-1-115">
-    <div class="app-phone-wrap" {reveal(0)}>{phone(shot, 'phone phone--home')}</div>
+    <div class="app-phone-wrap" {reveal(0)}>{phone(shot, 'phone phone--home', C.APP_FEATURES[0].get("screenshot_alt", ""))}</div>
     <div class="app-teaser-text">
       <div {reveal(80)}>
         {eyebrow(T['app_eyebrow'], 'mb18')}
@@ -649,7 +763,7 @@ def page_home(animals, gallery):
 
 {contact_teaser(pg, T['contact_h2'])}
 '''
-    return pg, layout(pg, T['title'], T['description'], 'home', body)
+    return pg, layout(pg, T['title'], T['description'], 'home', body, T.get('seo_title'), schema=schema_org())
 
 
 def page_projekte():
@@ -691,7 +805,7 @@ def page_projekte():
 
 {contact_teaser(pg, T['contact_h2'])}
 '''
-    return pg, layout(pg, T['title'], T['description'], 'projekte', body)
+    return pg, layout(pg, T['title'], T['description'], 'projekte', body, T.get('seo_title'))
 
 
 def page_projekt(idx):
@@ -702,10 +816,12 @@ def page_projekt(idx):
     label = C.PROJEKTE['project_label']
     blocks = ''.join(f'<h2 class="h2-24">{md(t[3:], pg)}</h2>' if t.startswith('## ') else f'<p class="body-17 lh18">{md(t, pg)}</p>' for t in p['detail_body'])
     lead = f'<p class="lead-20">{md(p["detail_lead"], pg)}</p>' if p['detail_lead'] else ''
+    # Bildunterschrift: aus PROJECTS, sonst aus data/galerie.csv (gleiche Datei), sonst Projekttitel
+    gal_caps = {g[0]: g[3] for g in load_gallery() if g[3]}
     figs = ''.join(f'''<figure class="gfig">
-          <div class="gimg gimg--dark" style="aspect-ratio:{w} / 900"><img src="{u('img/galerie/' + f)}" alt="{esc(cap or p['title'])}" loading="lazy" width="{w}" height="900"></div>
-          <figcaption class="gcap-dark">{esc(cap or p['title'])}</figcaption>
-        </figure>''' for f, w, cap in p['gallery'])
+          <div class="gimg gimg--dark" style="aspect-ratio:{w} / 900"><img src="{u('img/galerie/' + f)}" alt="{esc(c)}" loading="lazy" width="{w}" height="900"></div>
+          <figcaption class="gcap-dark">{esc(c)}</figcaption>
+        </figure>''' for f, w, c in ((f, w, cap or gal_caps.get(f) or p['title']) for f, w, cap in p['gallery']))
 
     def link(i, d):
         q = C.PROJECTS[i]
@@ -725,7 +841,9 @@ def page_projekt(idx):
       {eyebrow(f"{label} {idx + 1}")}
       <h1 class="h1-60">{md(p['title_md'], pg)}</h1>
     </div>
-    <div class="detail-text dmax" {dmax(620)} {reveal(120)}>{lead}{blocks}</div>
+    <div class="detail-text dmax" {dmax(620)} {reveal(120)}>{lead}{blocks}
+      <div class="detail-cta"><a class="btn btn-primary btn-arrow" href="{pg.link('nachzuchten/')}">{esc(T['hatchlings_button'])}<span aria-hidden="true">→</span></a></div>
+    </div>
   </div>
 </section>
 
@@ -753,7 +871,10 @@ def page_projekt(idx):
 
 {contact_teaser(pg, T['contact_h2'])}
 '''
-    return pg, layout(pg, p['title'], T['description'].format(title=p['title'], teaser=p['teaser']), 'projekte-detail', body)
+    return pg, layout(pg, p['title'], T['description'].format(title=p['title'], teaser=p['teaser']), 'projekte-detail', body,
+                      T.get('seo_title', '{title}').format(title=p['title']), og_image=f"img/og/{p['slug']}.jpg",
+                      crumbs=[(C.PROJEKTE['title'], 'projekte/')],
+                      og_alt=T.get('seo_title', '{title}').format(title=p['title']))
 
 
 def page_nachzuchten(animals):
@@ -800,7 +921,8 @@ def page_nachzuchten(animals):
 
 {contact_teaser(pg, T['contact_h2'], 'white')}
 '''
-    return pg, layout(pg, T['title'], T['description'], 'nachzuchten', body)
+    return pg, layout(pg, T['title'], T['description'], 'nachzuchten', body, T.get('seo_title'),
+                      schema=[schema_animals(animals, pg), schema_faq(C.FAQ)])
 
 
 def page_kornnatter():
@@ -849,7 +971,9 @@ def page_kornnatter():
   </div>
 </section>
 '''
-    return pg, layout(pg, T['title'], T['description'], 'kornnatter', body)
+    faq_topic = next((t for t in C.TOPICS if t['id'] == 'faq'), None)
+    schema = [schema_faq(faq_from_body(faq_topic['body']))] if faq_topic else []
+    return pg, layout(pg, T['title'], T['description'], 'kornnatter', body, T.get('seo_title'), schema=schema)
 
 
 def app_cta(pg, T):
@@ -882,12 +1006,12 @@ def page_app():
         sc = shots(f)
         shot = sc[0] if isinstance(sc, list) else sc
         cls = 'app-ph app-ph--mid' if i == 1 else 'app-ph app-ph--side'
-        phones.append(f'<div class="{cls}" {reveal(200 + i * 120)}><div class="app-ph-shift">{phone(shot, "phone phone--intro")}</div></div>')
+        phones.append(f'<div class="{cls}" {reveal(200 + i * 120)}><div class="app-ph-shift">{phone(shot, "phone phone--intro", f.get("screenshot_alt", ""))}</div></div>')
     feats = []
     for i, f in enumerate(C.APP_FEATURES):
         shot = shots(f)
         tile = (f'<div class="phone phone--tile"><div class="phone-screen">{app_demo(f["demo"])}<div class="phone-notch"></div></div></div>'
-                if f.get('demo') else phone(shot, 'phone phone--tile'))
+                if f.get('demo') else phone(shot, 'phone phone--tile', f.get('screenshot_alt', '')))
         paras = ''.join(f'<p class="body-17">{md(t, pg)}</p>' for t in f['paras'])
         pts = ''.join(f'<li><span aria-hidden="true">—</span>{md(t, pg)}</li>' for t in f['points'])
         feats.append(f'''<article class="zz zz-app{' zz--dark' if i == 1 else ''}{' zz--flip' if i % 2 else ''}">
@@ -918,7 +1042,7 @@ def page_app():
 {app_cta(pg, T)}
 {contact_teaser(pg, T['contact_h2'])}
 '''
-    return pg, layout(pg, T['title'], T['description'], 'app', body)
+    return pg, layout(pg, T['title'], T['description'], 'app', body, T.get('seo_title'), schema=[schema_app(T)])
 
 
 def field_error(name, **msgs):
@@ -983,7 +1107,7 @@ def page_kontakt():
   </div>
 </section>
 '''
-    return pg, layout(pg, T['title'], T['description'], 'kontakt', body)
+    return pg, layout(pg, T['title'], T['description'], 'kontakt', body, T.get('seo_title'))
 
 
 def legal_blocks(body):
@@ -1032,6 +1156,20 @@ def page_legal(key, doc):
 
 
 # ------------------------------------------------------------------ Build
+def write_sitemap(pages):
+    """sitemap.xml: jede Seite in DE und EN, mit hreflang-Verweisen aufeinander."""
+    keys = list(dict.fromkeys(pg.key[:-len('index.html')] for pg, _ in pages))
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    for k in keys:
+        alts = ''.join(f'\n    <xhtml:link rel="alternate" hreflang="{h}" href="{abs_url(k, l)}"/>'
+                       for h, l in (('de', 'de'), ('en', 'en'), ('x-default', 'de')))
+        for lang in ('de', 'en'):
+            out.append(f'  <url>\n    <loc>{abs_url(k, lang)}</loc>{alts}\n  </url>')
+    out.append('</urlset>\n')
+    (DIST / 'sitemap.xml').write_text('\n'.join(out), encoding='utf-8')
+
+
 def main():
     global NOINDEX, C, LANG
     ap = argparse.ArgumentParser(description='Website bauen')
@@ -1072,7 +1210,8 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(out, encoding='utf-8')
     (DIST / 'senden.php.tmp').rename(DIST / 'kontakt' / 'senden.php')
-    robots = 'User-agent: *\nDisallow: /\n' if NOINDEX else 'User-agent: *\nAllow: /\n'
+    write_sitemap(pages)
+    robots = 'User-agent: *\nDisallow: /\n' if NOINDEX else f'User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n'
     (DIST / 'robots.txt').write_text(robots, encoding='utf-8')
     mode = 'Teststand (noindex)' if NOINDEX else 'LIVE (indexierbar)'
     print(f'{len(pages)} Seiten (DE + EN), {len(animals)} Nachzuchten, {mode} → {DIST}')

@@ -432,6 +432,7 @@ html.menu-open .burger .i-menu { display: none; }
 .detail-sec { padding-block: clamp(40px, 4.5cqw, 64px) clamp(64px, 7cqw, 104px); }
 .sticky-col { display: flex; flex-direction: column; gap: 24px; }
 .detail-text { display: flex; flex-direction: column; gap: 24px; }
+.detail-cta { margin-top: 8px; }
 .pnav-sec { padding-block: clamp(56px, 6cqw, 88px); }
 .pnav { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 32px; align-items: center; border-top: 1px solid var(--black); padding-top: 40px; }
 .pnav-cell { display: flex; }

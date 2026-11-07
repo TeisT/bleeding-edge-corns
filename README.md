@@ -12,7 +12,7 @@ python3 build.py
 ```
 
 Standard ist der **Teststand**: alle Seiten mit `noindex` und `robots.txt` „Disallow“, damit nichts bei Google landet.
-Für die echte Website `python3 build.py --live` verwenden (bricht ab, solange Nachzuchten-Fotos fehlen).
+Für die echte Website `python3 build.py --live` verwenden (erzeugt außerdem `robots.txt` mit Sitemap-Verweis; `sitemap.xml` entsteht immer, Live-Adresse steht als `SITE_URL` in `build.py`) (bricht ab, solange Nachzuchten-Fotos fehlen).
 
 Nachzuchten-Fotos lokal ablegen: `python3 build.py --fotos` (lädt das erste Foto je Tier von MorphMarket nach
 `src/img/nachzuchten/<ID>.jpg`, verkleinert auf 1200 px, löscht Fotos nicht mehr angebotener Tiere). Passiert bei `--import` automatisch.
@@ -43,6 +43,8 @@ Lokal ansehen (mit PHP, damit das Formular antwortet):
 | `src/assets/fonts.css`, `src/fonts/` | Roboto lokal (kein Google-Fonts-Aufruf) |
 | `src/icons/` | Lucide-Icons (v0.460.0), werden beim Build inline eingesetzt |
 | `src/img/` | Bilder (Logo verkleinert, Über-uns als JPG) |
+| `src/img/og/` | Teilen-Vorschaubilder (Open Graph) 1200 × 630 px: `standard.jpg`, je Projekt `<slug>.jpg` |
+| `SEO-PROTOKOLL.md` | Protokoll aller SEO-Maßnahmen (Seitentitel, Canonical, Sitemap, Open Graph, Schema.org) |
 | `src/php/senden.php` | Formularversand → `dist/kontakt/senden.php` |
 
 ## GitHub und Teststand

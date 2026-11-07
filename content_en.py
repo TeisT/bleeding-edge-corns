@@ -10,6 +10,13 @@
 
 from content import MORPHMARKET_SHOP, EMAIL, SOCIALS, GALLERY_CATS
 
+# Search engines & sharing (see content.py / SEO-PROTOKOLL.md)
+SEO = {
+    'locale': 'en_US',
+    'og_image_alt': 'Pied-sided corn snake by Bleeding Edge Corns',
+    'breadcrumb_home': 'Home',
+}
+
 # ============================================================================
 # GENERAL (all pages)
 # ============================================================================
@@ -69,6 +76,7 @@ ANIMAL_SLIDER = {
 
 HOME = {
     'title': 'Home',
+    'seo_title': 'Corn Snakes for Sale – Breeder in Germany',
     'description': 'Bleeding Edge Corns – private corn snake hobby breeding from Bielefeld, Germany, focused on pied-sided, motley and striped.',
     'hero_eyebrow_before': "We're in",
     'hero_eyebrow_after': 'with pieds',
@@ -95,7 +103,7 @@ HOME = {
     'about_link': 'Got questions? Feel free to send me a message →',
     'about_img_alt': 'Torben with a corn snake',
     'app_eyebrow': 'Our app',
-    'app_h2': 'Your snakes. **Connected in Cornnector.**',
+    'app_h2': 'Your corns. **Connect in Cornnector.**',
     'app_free': 'Free for iPhone and Android.',
     'app_link': 'More about the app',
     'contact_h2': 'Questions, interest or **comments?**',
@@ -125,6 +133,7 @@ APP_POINTS = [
 
 PROJEKTE = {
     'title': 'Projects',
+    'seo_title': 'Breeding Projects: Pied-Sided Corn Snakes',
     'description': 'Our breeding projects: Hypo Diffused High Pieds, Diffused Motley & Striped Pieds and Vanishing Motley & Striped.',
     'eyebrow': 'Projects',
     'h1': 'Our **breeding projects**',
@@ -136,6 +145,7 @@ PROJEKTE = {
 }
 
 PROJEKT_DETAIL = {
+    'seo_title': '{title} Corn Snakes',
     'description': 'Breeding project {title} – {teaser}',
     'breadcrumb': 'Projects',
     'breadcrumb_label': 'Breadcrumb',
@@ -143,6 +153,7 @@ PROJEKT_DETAIL = {
     'gallery_h2': 'Photos from **this project**',
     'gallery_bar_label': 'Scroll gallery',
     'all_projects': 'All projects',
+    'hatchlings_button': 'See current hatchlings',
     'contact_h2': 'Questions, interest or **comments?**',
 }
 
@@ -200,6 +211,7 @@ PROJECTS = [{**de, **en} for de, en in zip(_PROJECTS_DE, _PROJECT_TEXTS)]
 
 NACHZUCHTEN = {
     'title': 'Hatchlings',
+    'seo_title': 'Corn Snake Hatchlings for Sale',
     'description': 'Current corn snake hatchlings from Bleeding Edge Corns – all available animals on MorphMarket.',
     'eyebrow': 'Hatchlings',
     'h1': 'Current **hatchlings**',
@@ -234,6 +246,7 @@ FAQ = [
 
 KORNNATTER = {
     'title': 'Corn snake',
+    'seo_title': 'Corn Snake Care, Feeding & Breeding Guide',
     'description': 'The corn snake (Pantherophis guttatus) in brief: care, feeding, brumation, genetics, breeding and FAQ.',
     'eyebrow': 'In brief',
     'h1': 'The corn snake – **Pantherophis guttatus**',
@@ -366,9 +379,10 @@ Of course. If you have questions about our animals, our projects or keeping corn
 
 APP = {
     'title': 'App',
+    'seo_title': 'Cornnector – the Corn Snake App',
     'description': 'Cornnector – the app for corn snake keepers and breeders: feeding, sheds, pairings, clutches and genetics in one app. Free for iPhone and Android.',
     'eyebrow': 'Our app',
-    'h1': 'Your snakes. **Connected in Cornnector.**',
+    'h1': 'Your corns. **Connect in Cornnector.**',
     'free': 'Free for iPhone and Android.',
     'intro': '**Cornnector** documents feedings, sheds, pairings and clutches – including genetic results. All your information, digital. Right where you need it.',
     'cta_h2': 'All about **Cornnector**',
@@ -388,15 +402,18 @@ _APP_FEATURE_TEXTS = [
     {'title': 'Hub', 'claim': 'who’s due today.', 'lead': 'Every day the hub shows which animals need feeding, who is in shed and when the next clutch hatches.',
      'paras': ['Feeding happens right from the list: a swipe left records the feeding, a swipe right marks the shed. With QR labels on the enclosures, the feeding round is even faster with a quick scan.'],
      'points': ['Due feedings at a glance', 'Feeding round via QR code', 'A shed pauses feeding automatically'],
-     'screenshot': 'img/app/en/hub.png'},
+     'screenshot': 'img/app/en/hub.png',
+     'screenshot_alt': 'Screenshot of the Cornnector hub: due feedings, snakes in shed, incubator countdown to hatching and the “Feed today” list'},
     {'title': 'Breeding', 'claim': 'from pairing to hatching.', 'lead': 'Every pairing is saved on its own, including external animals.',
      'paras': ['The clutch takes over the sire and pairing date, and the incubator shows the hatch forecast based on the dam’s earlier clutches. When they hatch, the hatchlings are created right away with parents and siblings in the lineage.'],
      'points': ['Pairings in the history of both animals', 'Hatch forecast and breeding record including slugs', 'Lineage across generations'],
-     'screenshot': 'img/app/en/zucht.png'},
+     'screenshot': 'img/app/en/zucht.png',
+     'screenshot_alt': 'Screenshot of Cornnector breeding: recording a pairing with partner, date and note, plus the expected offspring in percent'},
     {'title': 'Genetics calculator', 'claim': 'play through pairings.', 'lead': 'With your own animals or any genetics you type in.',
      'paras': ['The calculator breaks combos like Shatter or Ultramel down into their genes, and alleles like motley and stripe are calculated correctly. You see the result as percentage, fraction and expected count per clutch.'],
      'points': ['More than 150 genes, lines and combos', 'het and possible het', 'Expected offspring per clutch'],
-     'screenshot': 'img/app/en/rechner.png'},
+     'screenshot': 'img/app/en/rechner.png',
+     'screenshot_alt': 'Screenshot of the Cornnector genetics calculator: Cinder × Sunkissed with four phenotypes and the expected count per clutch'},
 ]
 APP_FEATURES = [{**de, **en} for de, en in zip(_APP_FEATURES_DE, _APP_FEATURE_TEXTS)]
 
@@ -420,6 +437,7 @@ APP_DEMO = {
 
 KONTAKT = {
     'title': 'Contact',
+    'seo_title': 'Contact – Buy or Ask About a Corn Snake',
     'description': 'Contact Bleeding Edge Corns – questions about hatchlings, projects or care.',
     'eyebrow': 'Contact',
     'h1': 'Questions, interest or **comments?**',
