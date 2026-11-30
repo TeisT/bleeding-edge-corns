@@ -181,22 +181,56 @@ def image_size(path):
 
 
 def load_gallery():
-    """Galerie Startseite aus data/galerie.csv (Datei;Bildunterschrift;Kategorie)."""
+    """Galerie Startseite aus data/galerie.csv.
+    Spalten (Kopfzeile, Semikolon oder Komma): Datei;Bildunterschrift;Kategorie[;Reihenfolge][;Bildunterschrift EN]
+    - Datei mit oder ohne Endung (.jpg/.jpeg/.png/.webp), Fotos in src/img/galerie/
+    - Kategorie: mehrere durch Komma getrennt
+    - Reihenfolge (optional): Zahl, kleinste zuerst; ohne Zahl gilt die Zeilenreihenfolge
+    - Bildunterschrift EN (optional): sonst wird die deutsche verwendet
+    - Projekt 1, Projekt 2 … (optional): X = Foto erscheint im Slider dieses Projekts (Nummer = Reihenfolge in PROJECTS)
+    """
     path = ROOT / 'data' / 'galerie.csv'
     text = path.read_text(encoding='utf-8-sig')
-    delim = ';' if text.split('\n', 1)[0].count(';') >= text.split('\n', 1)[0].count(',') else ','
+    first = text.split('\n', 1)[0]
+    delim = ';' if first.count(';') >= first.count(',') else ','
+    rows = list(csv.reader(text.splitlines(), delimiter=delim))
+    head = [h.strip().lower() for h in rows[0]]
+    def col(*names):
+        for nm in names:
+            if nm in head:
+                return head.index(nm)
+        return None
+    i_file, i_label, i_cat = col('datei') or 0, col('bildunterschrift'), col('kategorie')
+    i_label = 1 if i_label is None else i_label
+    i_cat = 2 if i_cat is None else i_cat
+    i_order, i_en = col('reihenfolge'), col('bildunterschrift en', 'caption en')
+    i_proj = {int(h.split()[-1]) - 1: i for i, h in enumerate(head) if re.fullmatch(r'projekt\s*\d+', h)}
+    gal_files = sorted(p for p in (SRC / 'img' / 'galerie').iterdir() if p.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp'))
     out = []
-    for n, r in enumerate(csv.reader(text.splitlines(), delimiter=delim)):
-        if n == 0 or not r or not r[0].strip():
-            continue  # Kopfzeile / Leerzeile
-        r = [x.strip() for x in r] + ['', '']
-        f, label, cat = r[0], r[1], r[2]
-        img = SRC / 'img' / 'galerie' / f
-        if not img.exists():
-            raise SystemExit(f'data/galerie.csv, Zeile {n + 1}: Foto "{f}" fehlt in src/img/galerie/')
+    for n, r in enumerate(rows[1:], start=2):
+        if not r or not r[0].strip():
+            continue  # Leerzeile
+        r = [x.strip() for x in r] + [''] * 5
+        f = r[i_file]
+        # Datei suchen: Groß-/Kleinschreibung egal, Endung optional – verwendet wird der echte Dateiname
+        # (wichtig für GitHub/Webserver, die anders als macOS zwischen pied-Motley und pied-motley unterscheiden)
+        want = f.lower()
+        img = next((p for p in gal_files if p.name.lower() == want or (not Path(want).suffix and p.stem.lower() == want)), None)
+        if img is None:
+            raise SystemExit(f'data/galerie.csv, Zeile {n}: Foto "{f}" fehlt in src/img/galerie/')
         w, h = image_size(img)
-        cats = [c.strip() for c in cat.split(',') if c.strip()]  # mehrere Kategorien durch Komma getrennt
-        out.append((f, w, h, label, cats))
+        cats = [c.strip() for c in r[i_cat].split(',') if c.strip()]
+        label = r[i_label]
+        label_en = (r[i_en] if i_en is not None else '') or label
+        try:
+            order = float(r[i_order].replace(',', '.')) if i_order is not None and r[i_order] else None
+        except ValueError:
+            raise SystemExit(f'data/galerie.csv, Zeile {n}: Reihenfolge "{r[i_order]}" ist keine Zahl')
+        projects = {k for k, i in i_proj.items() if r[i].strip()}
+        out.append({'file': img.name, 'w': w, 'h': h, 'label': label, 'label_en': label_en, 'cats': cats,
+                    'projects': projects, 'has_project_cols': bool(i_proj),
+                    'order': order if order is not None else 10_000 + n})
+    out.sort(key=lambda g: g['order'])
     return out
 
 
@@ -664,16 +698,20 @@ def page_home(animals, gallery):
 
     used = []
     for g in gallery:
-        for c in g[4]:
+        for c in g['cats']:
             if c not in used:
                 used.append(c)
+    # Filter, die bei jedem Foto vorkommen (z. B. Diffused), wählen nichts aus → ausblenden
+    used = [c for c in used if not all(c in g['cats'] for g in gallery)]
     cats = [c for c in C.GALLERY_CATS if c in used] + [c for c in used if c not in C.GALLERY_CATS]
     tabs = f'<button type="button" role="tab" class="tab" aria-selected="true" data-filter="*">{esc(C.GALLERY_ALL)}</button>' + ''.join(
         f'<button type="button" role="tab" class="tab" aria-selected="false" data-filter="{esc(c)}">{esc(C.GALLERY_LABELS.get(c, c))}</button>' for c in cats)
-    figs = ''.join(f'''<figure class="gfig" data-cats="{esc('|'.join(cats))}">
-          <div class="gimg" style="aspect-ratio:{w} / {h}"><img src="{u('img/galerie/' + f)}" alt="{esc(label)}" loading="lazy" width="{w}" height="{h}"></div>
-          <figcaption><span class="gcap-label">{md(label, pg)}</span></figcaption>
-        </figure>''' for f, w, h, label, cats in gallery)
+    def cap(g):
+        return g['label_en'] if pg.lang == 'en' else g['label']
+    figs = ''.join(f'''<figure class="gfig" data-cats="{esc('|'.join(g['cats']))}">
+          <div class="gimg" style="aspect-ratio:{g['w']} / {g['h']}"><img src="{u('img/galerie/' + g['file'])}" alt="{esc(cap(g))}" loading="lazy" width="{g['w']}" height="{g['h']}"></div>
+          <figcaption><span class="gcap-label">{md(cap(g), pg)}</span></figcaption>
+        </figure>''' for g in gallery)
 
     app_points = ''.join(f'''<div class="apoint" {reveal(120 + i * 80)}>{icon(ic, 26)}<div><div class="apoint-title">{esc(t)}</div><div class="apoint-text">{esc(d)}</div></div></div>'''
                          for i, (ic, t, d) in enumerate(C.APP_POINTS))
@@ -816,12 +854,19 @@ def page_projekt(idx):
     label = C.PROJEKTE['project_label']
     blocks = ''.join(f'<h2 class="h2-24">{md(t[3:], pg)}</h2>' if t.startswith('## ') else f'<p class="body-17 lh18">{md(t, pg)}</p>' for t in p['detail_body'])
     lead = f'<p class="lead-20">{md(p["detail_lead"], pg)}</p>' if p['detail_lead'] else ''
-    # Bildunterschrift: aus PROJECTS, sonst aus data/galerie.csv (gleiche Datei), sonst Projekttitel
-    gal_caps = {g[0]: g[3] for g in load_gallery() if g[3]}
+    # Fotos im Projekt-Slider: aus data/galerie.csv (Spalten „Projekt 1“ … mit X, Reihenfolge wie in der Galerie).
+    # Ohne diese Spalten gilt die Liste 'gallery' in PROJECTS. Bildunterschrift aus der CSV, sonst Projekttitel.
+    gallery = load_gallery()
+    if gallery and gallery[0]['has_project_cols']:
+        items = [(g['file'], round(g['w'] * 900 / g['h']), g['label_en'] if pg.lang == 'en' else g['label'])
+                 for g in gallery if idx in g['projects']]
+    else:
+        gal_caps = {g['file']: (g['label_en'] if pg.lang == 'en' else g['label']) for g in gallery if g['label']}
+        items = [(f, w, cap or gal_caps.get(f)) for f, w, cap in p['gallery']]
     figs = ''.join(f'''<figure class="gfig">
           <div class="gimg gimg--dark" style="aspect-ratio:{w} / 900"><img src="{u('img/galerie/' + f)}" alt="{esc(c)}" loading="lazy" width="{w}" height="900"></div>
           <figcaption class="gcap-dark">{esc(c)}</figcaption>
-        </figure>''' for f, w, c in ((f, w, cap or gal_caps.get(f) or p['title']) for f, w, cap in p['gallery']))
+        </figure>''' for f, w, c in ((f, w, c or p['title']) for f, w, c in items))
 
     def link(i, d):
         q = C.PROJECTS[i]

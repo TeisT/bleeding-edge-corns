@@ -144,9 +144,9 @@ TRUST = [
 # Reihenfolge der Zeilen = Reihenfolge auf der Seite,
 # Fotos liegen in src/img/galerie/). Hier nur die Reihenfolge der Filter-Buttons:
 # erst „Alle“, dann diese Kategorien, danach neue Kategorien aus der CSV in der Reihenfolge ihres Auftretens.
-# Kategorien ohne Foto werden ausgeblendet.
+# Kategorien ohne Foto und Kategorien, die bei JEDEM Foto stehen (z. B. Diffused), werden ausgeblendet.
 GALLERY_ALL = 'Alle'
-GALLERY_CATS = ['Diffused', 'Charcoal', 'Motley & Striped', 'Vanish', 'Andere Tiere']
+GALLERY_CATS = ['Diffused', 'Charcoal', 'Amel', 'Motley & Striped', 'Vanish', 'Andere Tiere']
 GALLERY_LABELS = {}   # Beschriftung der Filter-Buttons, falls abweichend von der Kategorie (nur Englisch nötig)
 
 APP_POINTS = [

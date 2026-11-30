@@ -1,10 +1,17 @@
-Datei;Bildunterschrift;Kategorie
-start-projekt-detail-1.jpg;Hypo Diffused Motley-x-Striped;Diffused, Motley & Striped
-start-vanish-projekte.jpg;Hypo Diffused Motley-x-Striped;Diffused, Motley & Striped, Vanish
-start-pied-projekte.jpg;Hypo Diffused High Pied;Diffused
-pied-1.jpg;Hypo Diffused High Pied;Diffused
-start-motley-projekte.jpg;Hypo Diffused Motley Pied;Diffused, Motley & Striped
-pied-3.jpg;Charcoal;Diffused, Charcoal
-vanish-2.jpg;Vanishing Motley & Striped;Diffused, Motley & Striped, Vanish
-pied-2.jpg;Hypo Fire High Pied;Diffused
-pied-motley-6.jpg;Hypo Fire motley ph. Striped Pied;Diffused, Motley & Striped
+Datei;Bildunterschrift;Kategorie;Reihenfolge;Projekt 1;Projekt 2;Projekt 3
+pied-1;Hypo Diffused;Diffused;4;X;;
+pied-2;Fire Pied poss het Hypo, Motley;Diffused, Amel;8;X;;
+pied-3;Pewter het Motley;Diffused, Charcoal;6;X;;
+pied-4;Hypo Diffused;Diffused;11;X;;
+pied-5;Hypo Diffused;Diffused;3;X;;
+pied-Motley-1;Hypo Diffused Motley;Diffused, Motley & Striped;10;;X;
+pied-Motley-2;Hypo Diffused Motley;Diffused, Motley & Striped;12;;X;
+pied-Motley-3;Hypo Diffused Motley;Diffused, Motley & Striped;5;;X;
+pied-Motley-4;Pewter Striped;Diffused, Charcoal, Motley & Striped;13;;X;
+pied-Motley-5;Hypo Diffused Motley;Diffused, Motley & Striped;14;;X;
+pied-Motley-6;Hypo Fire Motley;Diffused, Motley & Striped, Amel;9;;X;
+pied-Motley-7;1.1 Hypo Diffused Motley-x-Striped het, Amel;Diffused, Motley & Striped;15;;X;
+vanish-1;Schlupf „Vanishing“ Motley-x-Striped;Vanish, Motley & Striped, Diffused;2;;;X
+vanish-2;1. Haut „Vanishing“ Motley-x-Striped;Vanish, Motley & Striped, Diffused;7;;;X
+vanish-3;2. Haut „Vanishing“ Motley-x-Striped;Vanish, Motley & Striped, Diffused;16;;;X
+start-projekt-detail-1;Hypo Diffused Motley-x-Striped het Charcoal;Diffused, Motley & Striped, Charcoal;1;;X;
