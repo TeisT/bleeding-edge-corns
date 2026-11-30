@@ -95,7 +95,8 @@
           track.scrollLeft = p * (track.scrollWidth - track.clientWidth);
         };
         const up = () => {
-          track.style.scrollSnapType = '';
+          // Maus: Position stehen lassen (kein Nachspringen); Touch: wieder einrasten
+          if (e.pointerType === 'touch') track.style.scrollSnapType = '';
           bar.classList.remove('is-dragging');
           bar.removeEventListener('pointermove', move);
           bar.removeEventListener('pointerup', up);
@@ -120,8 +121,9 @@
   if (sliders.length) {
     window.addEventListener('resize', () => sliders.forEach(s => s.measure()));
     window.addEventListener('load', () => sliders.forEach(s => s.measure()));
-    // Mausrad (Desktop): vertikales Rad scrollt horizontal, solange der Slider weiterkann
-    let wheelT;
+    // Mausrad (Desktop): vertikales Rad scrollt horizontal, solange der Slider weiterkann.
+    // Einrasten (scroll-snap) bleibt danach für diesen Slider aus – sonst springt er nach dem
+    // letzten Rad-Schritt zum nächsten Bild. Touch und Pfeile sind davon nicht betroffen.
     window.addEventListener('wheel', ev => {
       if (!isDesktop()) return;
       const s = sliders.find(x => x.track.contains(ev.target));
@@ -134,8 +136,6 @@
       ev.preventDefault();
       el.style.scrollSnapType = 'none';
       el.scrollLeft += dy * (ev.deltaMode === 1 ? 40 : 1);
-      clearTimeout(wheelT);
-      wheelT = setTimeout(() => { el.style.scrollSnapType = ''; }, 180);
     }, { passive: false });
   }
 

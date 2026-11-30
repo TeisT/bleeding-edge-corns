@@ -388,7 +388,7 @@ APP = {
     'cta_h2': 'All about **Cornnector**',
     'cta_text': 'You’ll find all features, the guide and the waiting list for the launch on the Cornnector page.',
     'cta_button': 'To the Cornnector page',
-    'cta_url': '',  # TODO: address of the English Cornnector page
+    'cta_url': 'https://www.cornnector.com/en/',
     'cta_note': 'Coming soon to the App Store and Google Play.',
     'contact_h2': 'Questions about the **app?**',
 }

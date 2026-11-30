@@ -437,7 +437,7 @@ APP = {
     'cta_h2': 'Alles über **Cornnector**',
     'cta_text': 'Alle Funktionen, die Anleitung und die Warteliste für den Start findest du auf der Cornnector-Seite.',
     'cta_button': 'Zur Cornnector-Seite',
-    'cta_url': '',  # TODO: Adresse der Cornnector-Seite eintragen (z. B. 'https://cornnector.de/')
+    'cta_url': 'https://www.cornnector.com/',
     'cta_note': 'Bald im App Store und bei Google Play.',
     'contact_h2': 'Fragen zur **App?**',
 }
