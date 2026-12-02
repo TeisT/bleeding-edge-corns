@@ -45,8 +45,8 @@ SITE_NAME = C_DE.SITE['name']
 # Live-Adresse (ohne / am Ende) – für Canonical, hreflang, Sitemap, Open Graph und strukturierte Daten.
 # Steht schon fest im Teststand drin; schadet dort nicht, weil alle Seiten noindex sind.
 SITE_URL = 'https://www.bleeding-edge-corns.com'
-OG_DEFAULT = 'img/og/standard.jpg'   # Teilen-Vorschau, 1200 × 630 px (Projekte: img/og/<slug>.jpg)
-OG_W, OG_H = 1200, 630
+OG_DEFAULT = 'img/og/logo-quadrat.jpg'   # Teilen-Vorschau, 1200 × 630 px (Projekte: img/og/<slug>.jpg)
+OG_W, OG_H = 1200, 630   # nur noch Richtwert; die Maße im HTML liest der Build aus der Bilddatei
 
 
 def abs_url(p, lang):
@@ -613,6 +613,7 @@ def schema_breadcrumbs(pg, title, crumbs):
 def head_seo(pg, full_title, description, title, og_image, schema, crumbs, og_alt=None):
     """Canonical, hreflang, Open Graph, Twitter und JSON-LD (alle URLs absolut auf SITE_URL)."""
     img = og_image if og_image and (SRC / og_image).exists() else OG_DEFAULT
+    img_w, img_h = image_size(SRC / img)   # echte Maße (Standard quadratisch, Projekte 1200 × 630)
     other = 'en' if pg.lang == 'de' else 'de'
     other_locale = (C_EN if other == 'en' else C_DE).SEO['locale']
     t, d = esc(full_title), esc(description)
@@ -631,10 +632,10 @@ def head_seo(pg, full_title, description, title, og_image, schema, crumbs, og_al
         f'<meta property="og:description" content="{d}">',
         f'<meta property="og:image" content="{SITE_URL}/{img}">',
         '<meta property="og:image:type" content="image/jpeg">',
-        f'<meta property="og:image:width" content="{OG_W}">',
-        f'<meta property="og:image:height" content="{OG_H}">',
+        f'<meta property="og:image:width" content="{img_w}">',
+        f'<meta property="og:image:height" content="{img_h}">',
         f'<meta property="og:image:alt" content="{alt}">',
-        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:card" content="{"summary" if img_w == img_h else "summary_large_image"}">',
         f'<meta name="twitter:title" content="{t}">',
         f'<meta name="twitter:description" content="{d}">',
         f'<meta name="twitter:image" content="{SITE_URL}/{img}">',

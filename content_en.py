@@ -13,7 +13,7 @@ from content import MORPHMARKET_SHOP, EMAIL, SOCIALS, GALLERY_CATS
 # Search engines & sharing (see content.py / SEO-PROTOKOLL.md)
 SEO = {
     'locale': 'en_US',
-    'og_image_alt': 'Pied-sided corn snake by Bleeding Edge Corns',
+    'og_image_alt': 'Bleeding Edge Corns logo – corn snakes from Bielefeld, Germany',
     'breadcrumb_home': 'Home',
 }
 

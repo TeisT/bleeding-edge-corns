@@ -22,7 +22,7 @@ EMAIL = 'hey@bleeding-edge-corns.com'
 # „| Bleeding Edge Corns“ gesetzt (fehlt 'seo_title', wird 'title' genommen). Protokoll: SEO-PROTOKOLL.md
 SEO = {
     'locale': 'de_DE',
-    'og_image_alt': 'Pied-Sided Kornnatter von Bleeding Edge Corns',
+    'og_image_alt': 'Logo von Bleeding Edge Corns – Kornnattern aus Bielefeld',
     'breadcrumb_home': 'Startseite',
 }
 
