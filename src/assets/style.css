@@ -320,6 +320,7 @@ html.menu-open .burger .i-menu { display: none; }
 .acard:hover .link-arrow { gap: 14px; }
 .nz-slider--light .acard, .nz-slider--light .acard:hover { background: var(--white); color: var(--black); }
 .nz-slider--light .acard-sex { color: var(--gray-700); }
+.nz-slider--light .acard-id { color: #6b6b6b; } /* Kontrast ≥ 4,5:1 auf Weiß */
 .nz-slider--light .sex-icon { color: var(--black); }
 .nz-slider--light .acard-foot { border-top: 1px solid var(--gray-300); }
 .nz-slider--dark .acard, .nz-slider--dark .acard:hover { background: var(--card-dark); color: var(--white); }

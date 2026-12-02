@@ -262,7 +262,7 @@ NZ_IMG = SRC / 'img' / 'nachzuchten'
 
 
 def fetch_photos(animals):
-    """Erstes Foto jeder Nachzucht lokal ablegen (src/img/nachzuchten/<ID>.jpg), auf macOS mit sips auf 1200 px verkleinert."""
+    """Erstes Foto jeder Nachzucht lokal ablegen (src/img/nachzuchten/<ID>.jpg), auf macOS mit sips auf 750 px Höhe verkleinert (Karten 4:5, Retina)."""
     import subprocess
     import urllib.request
     NZ_IMG.mkdir(parents=True, exist_ok=True)
@@ -279,7 +279,7 @@ def fetch_photos(animals):
         with urllib.request.urlopen(req, timeout=60) as resp:
             target.write_bytes(resp.read())
         if sips:
-            subprocess.run([sips, '-Z', '1200', '-s', 'format', 'jpeg', '-s', 'formatOptions', '82', str(target)],
+            subprocess.run([sips, '--resampleHeight', '750', '-s', 'format', 'jpeg', '-s', 'formatOptions', '78', str(target)],
                            check=True, capture_output=True)
         print(f'  {a["id"]}: geladen ({target.stat().st_size // 1024} KB)')
     # Fotos von Tieren, die nicht mehr angeboten werden, aufräumen
@@ -330,7 +330,7 @@ def header(pg, active):
         if key == 'projekte':
             m_items.append('<div class="mnav-sub">' + ''.join(
                 f'<a href="{pg.link("projekte/" + p["slug"] + "/")}">{esc(p["title"])}</a>' for p in C.PROJECTS) + '</div>')
-    socials = ''.join(f'<a class="msocial" href="{u}" aria-label="{l}">{icon(i, 18)}</a>' for i, l, u in C.SOCIALS)
+    socials = ''.join(f'<a class="msocial" href="{u}" aria-label="{l}" target="_blank" rel="noopener">{icon(i, 18)}</a>' for i, l, u in C.SOCIALS if u.startswith('http'))
 
     S = C.SITE
     return f'''<header class="site-header">
@@ -354,7 +354,7 @@ def header(pg, active):
 
 
 def footer(pg):
-    socials = ''.join(f'<a class="fsocial" href="{u}" aria-label="{l}">{icon(i, 18)}</a>' for i, l, u in C.SOCIALS)
+    socials = ''.join(f'<a class="fsocial" href="{u}" aria-label="{l}" target="_blank" rel="noopener">{icon(i, 18)}</a>' for i, l, u in C.SOCIALS if u.startswith('http'))
     nav = ''.join(f'<a href="{pg.link(h)}">{l}</a>' for _, l, h in C.NAV)
     S = C.SITE
     return f'''<footer class="site-footer">
@@ -1201,6 +1201,52 @@ def page_legal(key, doc):
 
 
 # ------------------------------------------------------------------ Build
+def write_htaccess():
+    """Nur --live: Apache (Mittwald). Leitet nur die echte Domain auf https://www. um –
+    localhost und Testserver bleiben unberührt. Dazu Komprimierung und Browser-Cache."""
+    host = SITE_URL.split('://', 1)[1]            # www.bleeding-edge-corns.com
+    bare = host.removeprefix('www.')
+    rx = bare.replace('.', r'\.')
+    (DIST / '.htaccess').write_text(f"""# Erzeugt von build.py --live
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # ohne www  →  https://{host}  (http→https bitte im Mittwald-mStudio erzwingen,
+  # eine eigene HTTPS-Regel kann hinter Mittwalds Proxy eine Endlos-Umleitung auslösen)
+  RewriteCond %{{HTTP_HOST}} ^{rx}$ [NC]
+  RewriteRule ^(.*)$ https://{host}/$1 [R=301,L]
+</IfModule>
+
+DirectoryIndex index.html
+Options -Indexes
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/xml text/plain application/json
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# Fallback, falls mod_expires nicht aktiv ist
+<IfModule mod_headers.c>
+  <FilesMatch "\\.(jpe?g|png|webp|svg|woff2)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\\.(css|js)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+""", encoding='utf-8')
+
+
 def write_sitemap(pages):
     """sitemap.xml: jede Seite in DE und EN, mit hreflang-Verweisen aufeinander."""
     keys = list(dict.fromkeys(pg.key[:-len('index.html')] for pg, _ in pages))
@@ -1255,6 +1301,8 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(out, encoding='utf-8')
     (DIST / 'senden.php.tmp').rename(DIST / 'kontakt' / 'senden.php')
+    if args.live:
+        write_htaccess()
     write_sitemap(pages)
     robots = 'User-agent: *\nDisallow: /\n' if NOINDEX else f'User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n'
     (DIST / 'robots.txt').write_text(robots, encoding='utf-8')

@@ -16,7 +16,7 @@
 # ALLGEMEIN (alle Seiten)
 # ============================================================================
 MORPHMARKET_SHOP = 'https://www.morphmarket.com/stores/andreasp/'
-EMAIL = 'kontakt@bleeding-edge-corns.com'
+EMAIL = 'hey@bleeding-edge-corns.com'
 
 # Suchmaschinen & Teilen (Open Graph). Seitentitel: 'seo_title' je Seite, dahinter wird automatisch
 # „| Bleeding Edge Corns“ gesetzt (fehlt 'seo_title', wird 'title' genommen). Protokoll: SEO-PROTOKOLL.md
@@ -93,7 +93,7 @@ ANIMAL_SLIDER = {
 HOME = {
     'title': 'Startseite',
     'seo_title': 'Kornnattern kaufen vom Züchter aus Bielefeld',
-    'description': 'Bleeding Edge Corns – private Kornnattern-Hobbyzucht aus Bielefeld mit Schwerpunkt Pied-Sided, Motley und Striped.',
+    'description': 'Kornnattern kaufen vom Züchter aus Bielefeld: Pied-Sided, Motley & Striped Nachzuchten mit dokumentierter Abstammung. Abholung in Bielefeld oder Hamm.',
     # Bühne
     'hero_eyebrow_before': "We're in",   # dazwischen das Herz-Icon
     'hero_eyebrow_after': 'with pieds',
@@ -258,7 +258,7 @@ PROJECTS = [
 NACHZUCHTEN = {
     'title': 'Nachzuchten',
     'seo_title': 'Kornnattern-Nachzuchten kaufen',
-    'description': 'Aktuelle Kornnattern-Nachzuchten von Bleeding Edge Corns – alle verfügbaren Tiere auf MorphMarket.',
+    'description': 'Kornnattern-Nachzuchten kaufen: aktuelle Pied-Sided, Motley & Striped Jungtiere aus Bielefeld, futterfest und mit Abstammung. Alle Tiere auf MorphMarket.',
     'eyebrow': 'Nachzuchten',
     'h1': 'Aktuelle **Nachzuchten**',
     'intro': 'Hier siehst du eine kleine Auswahl. Alle verfügbaren Nachzuchten findest du auf MorphMarket.',
@@ -484,7 +484,7 @@ APP_DEMO = {
 KONTAKT = {
     'title': 'Kontakt',
     'seo_title': 'Kontakt – Kornnatter kaufen oder anfragen',
-    'description': 'Kontakt zu Bleeding Edge Corns – Fragen zu Nachzuchten, Projekten oder Haltung.',
+    'description': 'Kornnatter kaufen oder Fragen zur Haltung? Schreib Bleeding Edge Corns aus Bielefeld – Übergabe persönlich in Bielefeld oder auf der Terraristika Hamm.',
     'eyebrow': 'Kontakt',
     'h1': 'Fragen, Interesse oder **Anmerkungen?**',
     'text': 'Schreib uns – wir melden uns schnellstmöglich.',

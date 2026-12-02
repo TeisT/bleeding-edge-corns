@@ -77,7 +77,7 @@ ANIMAL_SLIDER = {
 HOME = {
     'title': 'Home',
     'seo_title': 'Corn Snakes for Sale – Breeder in Germany',
-    'description': 'Bleeding Edge Corns – private corn snake hobby breeding from Bielefeld, Germany, focused on pied-sided, motley and striped.',
+    'description': 'Corn snakes for sale from a breeder in Bielefeld, Germany: pied-sided, motley & striped hatchlings with documented lineage. Pickup in Bielefeld or Hamm.',
     'hero_eyebrow_before': "We're in",
     'hero_eyebrow_after': 'with pieds',
     'hero_eyebrow_label': "We're in love with pieds",
@@ -212,7 +212,7 @@ PROJECTS = [{**de, **en} for de, en in zip(_PROJECTS_DE, _PROJECT_TEXTS)]
 NACHZUCHTEN = {
     'title': 'Hatchlings',
     'seo_title': 'Corn Snake Hatchlings for Sale',
-    'description': 'Current corn snake hatchlings from Bleeding Edge Corns – all available animals on MorphMarket.',
+    'description': 'Corn snake hatchlings for sale: current pied-sided, motley & striped babies from Bielefeld, Germany, feeding well and with lineage. All animals on MorphMarket.',
     'eyebrow': 'Hatchlings',
     'h1': 'Current **hatchlings**',
     'intro': 'Here you’ll see a small selection. You’ll find all available hatchlings on MorphMarket.',
@@ -438,7 +438,7 @@ APP_DEMO = {
 KONTAKT = {
     'title': 'Contact',
     'seo_title': 'Contact – Buy or Ask About a Corn Snake',
-    'description': 'Contact Bleeding Edge Corns – questions about hatchlings, projects or care.',
+    'description': 'Want to buy a corn snake or ask about care? Contact Bleeding Edge Corns in Bielefeld, Germany – handover in Bielefeld or at the Terraristika Hamm.',
     'eyebrow': 'Contact',
     'h1': 'Questions, interest or **comments?**',
     'text': 'Write to us – we’ll get back to you as soon as we can.',

@@ -5,7 +5,7 @@
 
 declare(strict_types=1);
 
-const EMPFAENGER = 'kontakt@bleeding-edge-corns.com';
+const EMPFAENGER = 'hey@bleeding-edge-corns.com';
 // Absender muss zur Domain des Servers passen, sonst landen Mails im Spam.
 const ABSENDER = 'website@bleeding-edge-corns.com';
 const THEMEN = ['Nachzucht', 'Projekte', 'Haltung', 'Sonstiges'];
