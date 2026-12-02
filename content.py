@@ -28,8 +28,8 @@ SEO = {
 
 SOCIALS = [
     # (Icon, Bezeichnung, URL) – URLs noch offen
-    ('instagram', 'Instagram', '#'),
-    ('facebook', 'Facebook', '#'),
+    ('instagram', 'Instagram', 'https://www.instagram.com/bleeding.edge.corns/'),
+    ('facebook', 'Facebook', 'https://www.facebook.com/Bleeding.Edge.Corns/'),
     ('youtube', 'YouTube', '#'),
 ]
 
